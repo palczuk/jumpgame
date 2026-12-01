@@ -20,6 +20,7 @@ window.GameCharacters = {
     projectile: {
       type: 'snowball',
       labelKey: 'snowball',
+      rangeBlocks: Infinity,
       speed: 520,
       radius: 3.5,
       cooldown: 0.3,
@@ -33,7 +34,7 @@ window.GameCharacters = {
     name: 'Jump Master',
     nameKey: 'jumpMaster',
     groundOffset: 4,
-    selectionOrder: 1,
+    selectionOrder: 4,
     selectionPortraitIndex: 1,
     selectionPortraitSet: 'caricature',
     sprite: 'assets/jumpmaster-sprites-v2.png',
@@ -46,6 +47,7 @@ window.GameCharacters = {
     projectile: {
       type: 'knife',
       labelKey: 'knife',
+      rangeBlocks: 7,
       speed: 520,
       radius: 4,
       cooldown: 0.3,
@@ -73,6 +75,7 @@ window.GameCharacters = {
     projectile: {
       type: 'banana',
       labelKey: 'banana',
+      rangeBlocks: 10,
       speed: 520,
       radius: 5,
       cooldown: 0.3,
@@ -99,6 +102,7 @@ window.GameCharacters = {
     projectile: {
       type: 'shovel',
       labelKey: 'shovels',
+      rangeBlocks: 7,
       speed: 560,
       radius: 7,
       cooldown: 0.42,
@@ -112,7 +116,7 @@ window.GameCharacters = {
     name: 'Super PACO',
     nameKey: 'superPaco',
     groundOffset: 4,
-    selectionOrder: 4,
+    selectionOrder: 1,
     selectionPortraitSet: 'sprite',
     description: 'Mechanic hero',
     sprite: 'assets/paco-sprites.png',
@@ -126,6 +130,7 @@ window.GameCharacters = {
     projectile: {
       type: 'wrench',
       labelKey: 'wrench',
+      rangeBlocks: 10,
       speed: 520,
       radius: 7,
       cooldown: 0.3,

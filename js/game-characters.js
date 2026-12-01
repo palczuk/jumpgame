@@ -102,9 +102,6 @@ function drawGrenadier(e){
   x.scale(faceLeft?1:-1,1);
   x.drawImage(sprite,(frame%8)*frameWidth,Math.floor(frame/8)*frameHeight,frameWidth,frameHeight,-30,-60,60,60);
   x.restore();
-  const levelColors={1:'#50d76c',2:'#edb33e',3:'#4ca9ff'};
-  x.fillStyle=levelColors[e.level]||'#edb33e';x.strokeStyle='#18231f';x.lineWidth=1;
-  x.beginPath();x.arc(e.x+e.w/2,e.y-5,9,0,Math.PI*2);x.fill();x.stroke();
 }
 
 function drawParachute(color='#e6b861', canopyY=P.y-58, scale=1){

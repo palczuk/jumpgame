@@ -1,5 +1,6 @@
 // Controles de teclado, mouse, toque e acesso publico usado pela pagina.
 addEventListener('keydown',ev=>{
+  if(ev.target.id==='music-toggle')return;
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter'].includes(ev.code))ev.preventDefault();
   if(ev.repeat)return;
   keys[ev.code]=true;

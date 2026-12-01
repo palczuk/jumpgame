@@ -4,6 +4,7 @@ x.scale(1.6,1.6);
 
 let selectedCharacterId='luke';
 let characterIntroPlayed=false;
+let selectionMessageKey='';
 for (const character of Object.values(window.GameCharacters)) {
   character.image = new Image();
   character.image.src = character.sprite;
@@ -19,7 +20,8 @@ const W=800,H=480,T=32;
 const UNLOCK_STORAGE_KEY='jumpUnlockedLevelV1';
 let unlockedLevelIndex=0;
 try{unlockedLevelIndex=Math.max(0,Math.min(window.GameLevels.length-1,Number(localStorage.getItem(UNLOCK_STORAGE_KEY))||0))}catch(_){unlockedLevelIndex=0}
-let currentLevelIndex=unlockedLevelIndex;
+// Uma partida nova sempre comeca na Fase 1; a fase desbloqueada avanca pelo fluxo do jogo.
+let currentLevelIndex=0;
 let levelData,rows,BASE_COLS,REPEATS,ROWS,COLS,g;
 // Monta a grade da fase e prepara o tamanho do mundo para a camera.
 function configureLevel(index=currentLevelIndex){
@@ -35,9 +37,9 @@ function configureLevel(index=currentLevelIndex){
   });
 }
 configureLevel();
-let e3Defeated=false,returnStarted=false,e3EnergyCollected=false,secretLifeVisible=false,secretLifeCollected=false;
+let e3Defeated=false,returnStarted=false,e3EnergyCollected=false,extraLifeCollected=false;
 let P,E,fireballs,enemyBullets,projectiles,snowPickups,healthPickups,ammo=10,coins,total=0,got=0,kills=0,lives=3,state='select',cam=0,flag,checkpointFlag,checkpointReached=false,tm=0,goalHintUntil=0,goalKills=0,goalCoins=0;
-const solid=(i,j)=>i<0||i>=COLS?true:(j<0||j>=ROWS)?false:(g[j][i]==='#'||(g[j][i]==='K'&&!e3Defeated));
+const solid=(i,j)=>i<0||i>=COLS?true:j<0?i===levelData.gateColumn&&!e3Defeated:j>=ROWS?false:(g[j][i]==='#'||(g[j][i]==='K'&&!e3Defeated));
 const MAX_AMMO=50; // Limite de municao que o jogador pode carregar.
 const runStep = .08;
 const keys={};
@@ -48,7 +50,7 @@ function reset(preserveCheckpoint=false){
   configureLevel(currentLevelIndex);
   checkpointReached=Boolean(keepCheckpoint&&levelData.checkpointBlock);
   E=[];fireballs=[];enemyBullets=[];projectiles=[];snowPickups=new Set();healthPickups=new Map();ammo=levelData.startingAmmo??window.GameCharacters[selectedCharacterId].startingAmmo;coins=new Set();got=0;kills=0;total=0;flag=null;checkpointFlag=null;goalHintUntil=0;goalKills=0;goalCoins=0;
-  e3Defeated=false;returnStarted=false;e3EnergyCollected=false;secretLifeVisible=false;secretLifeCollected=false;
+  e3Defeated=false;returnStarted=false;e3EnergyCollected=false;extraLifeCollected=false;
   const surfaceRow=(column,fromRow=1)=>{
     for(let row=Math.max(1,fromRow);row<ROWS;row++)if(solid(column,row)&&!solid(column,row-1))return row;
     return -1;
@@ -74,8 +76,9 @@ function reset(preserveCheckpoint=false){
   // A ordem das recompensas e definida da esquerda para a direita.
   E.sort((a,b)=>a.x-b.x);
   const ammoDropEnemies=new Set(levelData.ammoDropEnemies||[]);
+  const ammoDropEnemyLevels=new Set(levelData.ammoDropEnemyLevels||[]);
   const healthDropEnemies=new Set(levelData.healthDropEnemies||[]);
-  E.forEach((enemy,index)=>{enemy.order=index+1;enemy.dropsAmmo=ammoDropEnemies.has(index+1);enemy.dropsHealth=healthDropEnemies.has(index+1)});
+  E.forEach((enemy,index)=>{enemy.order=index+1;enemy.dropsAmmo=ammoDropEnemies.has(index+1)||ammoDropEnemyLevels.has(enemy.level);enemy.dropsHealth=healthDropEnemies.has(index+1)});
   for(let part=0;part<REPEATS;part++){
     for(const localColumn of levelData.ammoPickupColumns||[]){
       const column=part*BASE_COLS+localColumn,row=surfaceRow(column);
@@ -86,7 +89,7 @@ function reset(preserveCheckpoint=false){
   goalKills=levelData.goalKills??Math.ceil(E.length/3);
   goalCoins=levelData.goalCoinRatio?Math.ceil(total*levelData.goalCoinRatio):Math.ceil(total/2);
   const checkpointColumn=checkpointReached?(levelData.checkpointBlock-1):0;
-  P={x:checkpointReached?checkpointColumn*T:64,y:330,w:22,h:30,vx:0,vy:0,ground:false,coy:0,buf:0,face:1,dj:1,runAnimTime:0,landTimer:0,shotCooldown:0,mortarHits:0,mortarInvulnerableUntil:0,health:levelData.startingHealth||0,maxHealth:levelData.healthCells||0,hitInvulnerableUntil:0};
+  P={x:checkpointReached?checkpointColumn*T:64,y:330+Math.max(0,ROWS*T-H),w:22,h:30,vx:0,vy:0,ground:false,coy:0,buf:0,face:1,dj:1,runAnimTime:0,landTimer:0,shotCooldown:0,mortarHits:0,mortarInvulnerableUntil:0,health:levelData.startingHealth||0,maxHealth:levelData.healthCells||0,hitInvulnerableUntil:0};
   cam=checkpointReached?Math.max(0,P.x+P.w/2-W/2):0;
 }
 // Move um objeto e impede que atravesse blocos solidos do mapa.
@@ -171,17 +174,19 @@ function enterLevel(preserveCheckpoint=false){
     P.y = 115;
     state = 'parachute';
   }
+  if(levelData.entryMinRow!==undefined)P.y=Math.max(P.y,levelData.entryMinRow*T);
 }
   function restartAfterDeath(){characterIntroPlayed=false;enterLevel(true)}
   function returnToCharacterSelect(){currentLevelIndex=unlockedLevelIndex;lives=3;checkpointReached=false;characterIntroPlayed=false;reset();state='select';window.GameAudio.startMusic()}
 // Confirma a opcao atual: iniciar, reiniciar, avancar ou voltar ao menu.
 function confirmMenu(){
   if(state==='parachute'||state==='dozerEntry'||state==='dinoEntry'||state==='play')return;
-  if(state==='select'){currentLevelIndex=unlockedLevelIndex;lives=3;enterLevel();return}
+  if(state==='select'){selectionMessageKey='';lives=3;enterLevel();return}
   if(state==='dead'||state==='over'){restartAfterDeath();return}
   if(state==='win'){
     if(levelData.returnToTitleOnWin||currentLevelIndex>=window.GameLevels.length-1){
-      currentLevelIndex=unlockedLevelIndex;lives=3;checkpointReached=false;characterIntroPlayed=false;reset();state='select';window.GameAudio.startMusic();return;
+      if(levelData.id==='jungle-2')selectionMessageKey='nextBossLevel';
+      returnToCharacterSelect();return;
     }
     currentLevelIndex=(currentLevelIndex+1)%window.GameLevels.length;
     lives=3;

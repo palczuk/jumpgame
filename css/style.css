@@ -7,8 +7,9 @@ h1{margin:0;font-size:clamp(15px,2.3vh,22px);font-weight:700;flex:1}
 #language-switch{display:flex;align-items:center;gap:8px;padding:4px 8px 4px 12px;border:2px solid #ffd84a;border-radius:12px;background:#263345;box-shadow:0 0 12px rgba(255,216,74,.32)}
 #language-label{font-size:clamp(11px,1.8vh,14px);font-weight:900;letter-spacing:.04em;color:#ffe783;white-space:nowrap}
 #language{min-height:34px;padding:4px 28px 4px 10px;border:2px solid #fff0a1;border-radius:8px;background:#fff;color:#18232e;font:inherit;font-size:clamp(12px,1.8vh,14px);font-weight:800;cursor:pointer}
-#language:focus-visible,#fullscreen:focus-visible{outline:3px solid #fff;outline-offset:2px}
-#fullscreen{border:1px solid #778591;border-radius:8px;background:#25333e;color:#fff;padding:7px 10px;font:inherit;font-size:12px;white-space:nowrap}
+#language:focus-visible,#fullscreen:focus-visible,#music-toggle:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#fullscreen,#music-toggle{border:1px solid #778591;border-radius:8px;background:#25333e;color:#fff;padding:7px 10px;font:inherit;font-size:12px;white-space:nowrap}
+#music-toggle[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 #game-shell{position:relative;flex:1;min-height:0;width:100%;display:grid;place-items:center;overflow:hidden}
 canvas{display:block;width:auto;height:auto;max-width:min(100vw,133.333dvh);max-height:100%;aspect-ratio:5/3;background:#173d48;object-fit:contain;touch-action:none}
 .instructions{margin:0;min-height:18px;padding:0 6px;color:var(--mut);font-size:clamp(10px,1.5vh,13px);text-align:center;line-height:1.2}
@@ -18,7 +19,7 @@ canvas{display:block;width:auto;height:auto;max-width:min(100vw,133.333dvh);max-
 #touch-controls button{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;width:clamp(48px,12vw,68px);height:clamp(48px,12vw,68px);border:1px solid rgba(255,255,255,.65);border-radius:50%;background:rgba(20,35,45,.72);color:#fff;font-weight:700;font-size:clamp(14px,3vw,20px);backdrop-filter:blur(4px)}
 #touch-controls button[data-action="jump"],#touch-controls button[data-key="KeyX"]{border-radius:18px;width:clamp(62px,15vw,82px);height:clamp(54px,13vw,70px)}
 @media (pointer:coarse){#touch-controls{display:flex}}
-@media (max-width:600px){header{min-height:44px;gap:5px;padding:3px 6px}h1{font-size:14px}#language-switch{gap:4px;padding:3px 5px}#language-label{font-size:10px}#language{min-height:30px;padding:3px 18px 3px 5px;font-size:11px}#fullscreen{padding:5px 6px;font-size:10px}.instructions{max-width:90vw}}
+@media (max-width:600px){header{min-height:44px;gap:5px;padding:3px 6px}h1{font-size:14px}#language-switch{gap:4px;padding:3px 5px}#language-label{font-size:10px}#language{min-height:30px;padding:3px 18px 3px 5px;font-size:11px}#fullscreen,#music-toggle{padding:5px 6px;font-size:10px}.instructions{max-width:90vw}}
 
 /* No celular, a faixa de controles fica fora do canvas e usa botoes maiores. */
 @media (pointer:coarse){
@@ -31,6 +32,7 @@ canvas{display:block;width:auto;height:auto;max-width:min(100vw,133.333dvh);max-
   #touch-controls button[data-action="jump"],#touch-controls button[data-key="KeyX"]{width:clamp(72px,19vw,98px);height:clamp(64px,17vw,82px);border-radius:20px;font-size:clamp(14px,3.6vw,18px);white-space:nowrap}
   #language{min-height:40px}
   #fullscreen{min-height:40px;padding:7px 10px;font-size:12px}
+  #music-toggle{min-height:40px}
   button,select{-webkit-tap-highlight-color:transparent}
 }
 #touch-controls button:active{transform:scale(.96);background:rgba(52,82,98,.98)}

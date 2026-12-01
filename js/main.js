@@ -3,7 +3,6 @@ window.addEventListener('DOMContentLoaded', () => {
   language.value = window.GameI18n.language;
   window.GameI18n.set(language.value);
   language.addEventListener('change', () => window.GameI18n.set(language.value));
-  window.GameAudio.startMusic();
   window.Game.start();
 
   document.querySelectorAll('#touch-controls button').forEach(button => {

@@ -186,7 +186,8 @@ function draw(){
   drawForestFarTrees(backgroundBlend.to.background,toPalette.far,backgroundBlend.amount);
   drawForestNearTrees(backgroundBlend.from.background,fromPalette.near,1-backgroundBlend.amount);
   drawForestNearTrees(backgroundBlend.to.background,toPalette.near,backgroundBlend.amount);
-  x.save();x.translate(-Math.round(cam),0);
+  const verticalCam=Math.max(0,Math.min(ROWS*T-H,P.y-175));
+  x.save();x.translate(-Math.round(cam),-Math.round(verticalCam));
   buildTerrainVariationGrid();
   const i0=Math.floor(cam/T),i1=i0+Math.ceil(W/T)+1;
   for(let j=0;j<ROWS;j++)for(let i=i0;i<=i1&&i<COLS;i++){
@@ -202,13 +203,14 @@ function draw(){
   // O portao da rota alta bloqueia a volta ate o E3 ser derrotado.
   if(levelData.gateColumn!==undefined&&!e3Defeated){
     const gateX=levelData.gateColumn*T;
-    x.fillStyle='#503b2b';x.fillRect(gateX+4,0,T-8,5*T);
+    const gateHeight=levelData.gateRows*T;
+    x.fillStyle='#503b2b';x.fillRect(gateX+4,0,T-8,gateHeight);
     x.strokeStyle='#bb9360';x.lineWidth=2;
-    for(let row=0;row<5;row++){
+    for(let row=0;row<levelData.gateRows;row++){
       x.strokeRect(gateX+7,row*T+4,T-14,T-8);
       x.beginPath();x.moveTo(gateX+8,row*T+7);x.lineTo(gateX+T-8,row*T+T-7);x.stroke();
     }
-    x.fillStyle='#70a349';x.fillRect(gateX+1,0,3,5*T);x.fillRect(gateX+T-4,0,3,5*T);
+    x.fillStyle='#70a349';x.fillRect(gateX+1,0,3,gateHeight);x.fillRect(gateX+T-4,0,3,gateHeight);
   }
   for(const k of coins){
     const [i,j]=k.split(',').map(Number),turn=Math.max(.22,Math.abs(Math.cos(tm*3+i))),cx=i*T+16,cy=j*T+16+Math.sin(tm*4+i)*2;
@@ -251,9 +253,9 @@ function draw(){
     x.fillStyle='#58df75';x.strokeStyle='#e0ffd0';x.lineWidth=2;x.beginPath();x.roundRect(px-9,py-8,18,16,4);x.fill();x.stroke();
     x.fillStyle='#fff';x.fillRect(px-2,py-5,4,10);x.fillRect(px-5,py-2,10,4);
   }
-  // A vida extra fica escondida no inicio e surge somente depois do retorno elevado.
-  if(secretLifeVisible&&!secretLifeCollected){
-    const px=levelData.secretLifeColumn*T+16,py=12*T+16+Math.sin(tm*4)*2;
+  // A vida extra aparece ao lado da bandeira durante o retorno.
+  if(returnStarted&&!extraLifeCollected&&levelData.extraLifeRow!==undefined){
+    const px=levelData.extraLifeColumn*T+16,py=levelData.extraLifeRow*T+16+Math.sin(tm*4)*2;
     x.fillStyle='rgba(255,241,90,.24)';x.beginPath();x.arc(px,py,16,0,Math.PI*2);x.fill();
     x.fillStyle='#ffe04a';x.strokeStyle='#fff4b0';x.lineWidth=1.5;x.font='bold 18px system-ui';x.textAlign='center';x.fillText('★',px,py+6);
   }
@@ -409,9 +411,10 @@ function draw(){
   const msg=state==='win'?[window.GameI18n.t('win'),window.GameI18n.t('coins')+': '+got+'/'+total+' - '+window.GameI18n.t('continue')]:null;
   if(state==='select'){
     window.CharacterSelect.draw(x,selectedCharacterId,W,H);
-    if(unlockedLevelIndex>=1&&currentLevelIndex===1){
+    const messageKey=selectionMessageKey||(unlockedLevelIndex>=1&&currentLevelIndex===1?'phase2Ready':'');
+    if(messageKey){
       x.fillStyle='#b8ec92';x.textAlign='center';x.font='bold 13px system-ui,sans-serif';
-      x.fillText(window.GameI18n.t('phase2Ready'),W/2,111);
+      x.fillText(window.GameI18n.t(messageKey),W/2,111);
     }
   }
   else if((state==='dead'||state==='over')&&(!window.GameCharacters[selectedCharacterId].tacticalAnimations||tm-deathTime>=.77))drawDeathMenu();

@@ -53,7 +53,7 @@ function update(dt){
   P.shotCooldown=Math.max(0,P.shotCooldown-dt);
   if((keys.KeyX||keys.KeyF||padX)&&P.shotCooldown<=0&&ammo>0){
     const shot=window.GameCharacters[selectedCharacterId].projectile;
-    projectiles.push({type:shot.type,color:shot.color,outline:shot.outline,damage:shot.damage||1,x:P.x+P.w/2+P.face*16,y:P.y+P.h/2,vx:P.face*shot.speed,r:shot.radius,life: selectedCharacterId === 'luke' ? Infinity : (10 * T) / shot.speed,spin:0,spinSpeed:shot.type==='wrench'?10:shot.type==='shovel'?9:shot.type==='banana'?7:0});
+    projectiles.push({type:shot.type,color:shot.color,outline:shot.outline,damage:shot.damage||1,x:P.x+P.w/2+P.face*16,y:P.y+P.h/2,vx:P.face*shot.speed,r:shot.radius,life:shot.rangeBlocks*T/shot.speed,spin:0,spinSpeed:shot.type==='wrench'?10:shot.type==='shovel'?9:shot.type==='banana'?7:0});
     window.GameAudio.play('throw');
     ammo--;P.shotCooldown=shot.cooldown;
   }
@@ -153,7 +153,7 @@ function update(dt){
       if(damageHeroFromMortar(f.damage,P.x+P.w/2<f.x?-1:1))return;
     }
     let impactRow=-1;
-    for(let row=Math.max(0,ROWS-2);row<ROWS&&impactRow<0;row++){
+    for(let row=levelData.returnRow??Math.max(0,ROWS-2);row<ROWS&&impactRow<0;row++){
       const floorY=row*T;
       if(previousBottom<=floorY&&f.y+f.r>=floorY){
         const firstColumn=Math.floor((Math.min(previousX,f.x)-f.r)/T);
@@ -186,20 +186,28 @@ function update(dt){
   fireballs=fireballs.filter(f=>f.life>0&&f.x>-100&&f.x<COLS*T+100&&f.y<H+500);
   projectiles=projectiles.filter(b=>b.life>0&&b.x>-100&&b.x<COLS*T+100);
   E=E.filter(e=>!e.dying||tm-e.deathStarted<.84);
-  if(levelData.finalRequiresReturn&&e3Defeated&&e3EnergyCollected&&P.x+P.w/2<=(levelData.returnStartColumn||0)*T&&P.y+P.h<=(levelData.returnRow+1)*T+4)returnStarted=true;
-  if(returnStarted&&!secretLifeCollected)secretLifeVisible=true;
-  if(secretLifeVisible&&!secretLifeCollected){
-    const sx=levelData.secretLifeColumn*T+16,sy=12*T+16;
-    if(Math.hypot(sx-(P.x+P.w/2),sy-(P.y+P.h/2))<27){secretLifeCollected=true;lives++;window.GameAudio.play('coin')}
+  if(levelData.finalRequiresReturn&&e3Defeated&&e3EnergyCollected&&P.x+P.w/2<=levelData.returnStartColumn*T&&P.y+P.h<=levelData.returnRow*T+4)returnStarted=true;
+  if(returnStarted&&!extraLifeCollected&&levelData.extraLifeRow!==undefined){
+    const sx=levelData.extraLifeColumn*T+16,sy=levelData.extraLifeRow*T+16;
+    if(Math.hypot(sx-(P.x+P.w/2),sy-(P.y+P.h/2))<27||hit(P,flag)){
+      extraLifeCollected=true;lives++;window.GameAudio.play('coin');
+    }
   }
   if(hit(P,flag)){
     const returnReady=!levelData.finalRequiresReturn||(e3Defeated&&e3EnergyCollected&&returnStarted);
     if(kills>=goalKills&&got>=goalCoins&&returnReady){
-      if(levelData.id==='jungle-1'&&window.GameLevelJungle2){
+      window.GameAudio.play('levelComplete');
+      if(levelData.id==='jungle-1'&&window.GameLevels[1]?.id==='jungle-2'){
         unlockedLevelIndex=Math.max(unlockedLevelIndex,1);
         try{localStorage.setItem(UNLOCK_STORAGE_KEY,String(unlockedLevelIndex))}catch(_){}
+        const remainingHealth=P.health;
+        currentLevelIndex=1;
+        characterIntroPlayed=false;
+        enterLevel();
+        P.health=Math.min(remainingHealth,P.maxHealth);
+        return;
       }
-      state='win';window.GameAudio.play('levelComplete')
+      state='win';
     }
     else goalHintUntil=tm+3.5;
   }

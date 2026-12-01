@@ -6,6 +6,12 @@ const selectionPortraitSheets = {
 selectionPortraitSheets.original.src = 'assets/selection-portraits-original.png';
 selectionPortraitSheets.caricature.src = 'assets/selection-portraits.png';
 
+const difficultyStyles = {
+  difficultyEasy: { accent: '#b8ec92', background: '#254936' },
+  difficultyMedium: { accent: '#ffc185', background: '#503522' },
+  difficultyHard: { accent: '#ffabab', background: '#53282d' }
+};
+
 // Organiza, troca e desenha as opcoes de personagem.
 window.CharacterSelect = {
   list() {
@@ -24,7 +30,7 @@ window.CharacterSelect = {
       x: (width - roster.length * step) / 2 + i * step + 8,
       y: 127,
       w: step - 16,
-      h: 234
+      h: 248
     }));
   },
   draw(ctx, selectedId, width, height) {
@@ -36,10 +42,15 @@ window.CharacterSelect = {
     ctx.font = 'bold 34px system-ui,sans-serif';
     ctx.fillText(window.GameI18n.t('selectTitle'), width / 2, 85);
 
+    const t = window.GameI18n.t;
     for (const { character, x, y, w, h } of this.cards(width)) {
       const selected = character.id === selectedId;
-      ctx.fillStyle = selected ? '#244946' : '#1b3039';
-      ctx.strokeStyle = selected ? '#a7e27b' : '#537078';
+      const { rangeBlocks } = character.projectile;
+      const easy = rangeBlocks === Infinity;
+      const difficultyKey = easy ? 'difficultyEasy' : rangeBlocks === 7 ? 'difficultyHard' : 'difficultyMedium';
+      const { accent, background } = difficultyStyles[difficultyKey];
+      ctx.fillStyle = background;
+      ctx.strokeStyle = accent;
       ctx.lineWidth = selected ? 3 : 1;
       ctx.beginPath();
       ctx.roundRect(x, y, w, h, 16);
@@ -59,14 +70,19 @@ window.CharacterSelect = {
       }
       ctx.fillStyle = '#fff';
       ctx.font = character.id === 'superSkinny' ? 'bold 15px system-ui,sans-serif' : character.id === 'ssg12' ? 'bold 19px system-ui,sans-serif' : 'bold 21px system-ui,sans-serif';
-      ctx.fillText(window.GameI18n.t(character.nameKey), cx, y + 159);
+      ctx.fillText(t(character.nameKey), cx, y + 159, w - 12);
       ctx.fillStyle = '#cddfe0';
       ctx.font = '17px system-ui,sans-serif';
-      ctx.fillText(window.GameI18n.t(character.projectile.labelKey), cx, y + 188);
+      ctx.fillText(t(character.projectile.labelKey), cx, y + 183, w - 12);
+      const difficulty = t(difficultyKey);
+      const range = easy ? t('rangeUnlimited') : t('rangeBlocks').replace('{blocks}', rangeBlocks);
+      ctx.fillStyle = accent;
+      ctx.font = 'bold 13px system-ui,sans-serif';
+      ctx.fillText(difficulty + ' · ' + range, cx, y + 207, w - 12);
       if (selected) {
-        ctx.fillStyle = '#b8ec92';
+        ctx.fillStyle = '#fff';
         ctx.font = 'bold 15px system-ui,sans-serif';
-        ctx.fillText(window.GameI18n.t('selected'), cx, y + 214);
+        ctx.fillText(t('selected'), cx, y + 230);
       }
     }
 

@@ -60,11 +60,11 @@ Crie um arquivo proprio, por exemplo `js/levels/jungle-2.js`, carregue-o em `ind
 - `jump.mp3`: salto.
 - `dead.mp3`: morte.
 
-O jogo tenta iniciar `trilhasonora.mp3` ao abrir e mantém essa faixa em loop. Se o navegador bloquear o autoplay, ela começa na primeira interação. O som próprio do personagem toca uma vez no início da partida e não entra em loop.
+O jogo inicia `trilhasonora.mp3` na primeira interacao e mantem a faixa em loop. Para iniciar manualmente ou repetir uma tentativa que falhou, use o botao de musica no topo da pagina. O mesmo botao pausa e retoma a trilha. O som do heroi toca uma vez na entrada e nao entra em loop.
 
 ## Idioma e menus
 
-Use o seletor no topo para alternar entre portugues e ingles. A escolha fica salva no navegador. A tela de morte oferece Reiniciar e Selecao de personagens.
+Use o seletor no topo para alternar entre portugues e ingles. A escolha fica salva no navegador. A tela de morte oferece Reiniciar e Selecao de personagens. Na selecao, Super Lucas aparece primeiro (facil, alcance ilimitado), seguido por Super PACO e Super Skinny (medio, 10 blocos), 12 November e Jump Master (dificil, 7 blocos).
 
 ## Celular e computador
 
@@ -88,19 +88,19 @@ Os dois personagens usam atlas transparentes em grade 6 x 6, com tamanho e alinh
 
 ## Fase 1 do mundo Jungle
 
-A fase ativa tem 198 blocos, 11 inimigos nivel 1, um vermelho nivel 2 e 55 moedas. Para vencer, alcance a bandeira, derrote pelo menos quatro inimigos e colete pelo menos 28 moedas. Os inimigos 3, 6 e 8 deixam cinco municoes cada; nao ha coletas de municao soltas no mapa. Os dois primeiros buracos sao menores; o terceiro e maior e tem uma base; o ultimo fosso e maior e tem duas plataformas. O personagem inicia com duas barras preenchidas em uma barra visual de quatro partes e perde uma barra por acerto. A bandeira no bloco 93 vira checkpoint e permanece ativa durante as tres vidas. Ao concluir a fase, a mensagem `next phase, 11/29/2026` retorna a selecao de herois quando confirmada.
+A fase ativa tem 198 blocos, 11 inimigos nivel 1, um vermelho nivel 2 e 55 moedas. Para vencer, alcance a bandeira, derrote pelo menos quatro inimigos e colete pelo menos 28 moedas. Os inimigos 3, 6 e 8 deixam cinco municoes cada; nao ha coletas de municao soltas no mapa. Os dois primeiros buracos sao menores; o terceiro e maior e tem uma base; o ultimo fosso e maior e tem duas plataformas. O personagem inicia com duas barras preenchidas em uma barra visual de quatro partes e perde uma barra por acerto. A bandeira no bloco 93 vira checkpoint e permanece ativa durante as tres vidas. Ao concluir a fase, o mesmo heroi entra automaticamente na Jungle 2 com as barras de energia e as vidas restantes.
 
 A antiga fase de 333 blocos esta preservada como Jungle 3, mas nao aparece nem pode ser jogada enquanto nao for adicionada a `window.GameLevels` em `js/levels.js`.
 
 ## Fase 2 do mundo Jungle
 
-A Jungle 2 tem 333 blocos. O caminho inferior segue da esquerda para a direita por seis fossos; no final, uma escada leva ao E3 e ao corredor alto de retorno. Derrotar o E3 abre o portao. O inimigo deixa uma barra de energia; o jogador precisa pegá-la e cruzar o corredor superior de volta antes de alcançar a bandeira no inicio. Uma vida extra aparece perto do inicio depois que o retorno comeca.
+A Jungle 2 tem 333 blocos. O heroi parte pelo caminho inferior, da esquerda para a direita, atravessa seis fossos e sobe ate a arena do E3. Derrotar o E3 abre o portao. Pegue a barra de energia que ele deixa e suba para a rota de retorno, que tem fossos e inimigos. A bandeira fica na metade do caminho de volta.
 
-O heroi inicia com duas das quatro barras de energia. Uma barra verde fixa e encontrada no percurso, e o E3 deixa outra. Apenas os inimigos 3, 6 e 8 deixam cinco municoes cada; nao ha municoes soltas no mapa. Para concluir, derrote quatro inimigos, colete pelo menos metade das moedas e faca o retorno pela rota alta. Ao vencer a Jungle 1, a Jungle 2 fica liberada e a selecao de personagem inicia essa fase. A Jungle 3 continua desabilitada.
+Na transicao da Jungle 1, o heroi mantem as barras de energia e as vidas restantes. A musica continua e o som de entrada do heroi toca na chegada. Uma barra verde fixa e encontrada no percurso, e o E3 deixa outra. O heroi entra com sua municao inicial. As recargas vem dos inimigos: os soldados de nivel 2 e inimigos especificos deixam cinco municoes. A vida extra fica junto da bandeira no fim da rota alta. Para concluir, derrote quatro inimigos, colete pelo menos metade das moedas e faca o retorno pela rota alta. Ao vencer a Jungle 1, a Jungle 2 fica liberada e inicia automaticamente com o mesmo heroi. A Jungle 3 continua desabilitada.
 
 ## Super PACO
 
-O quinto personagem usa `assets/paco-sprites.png`, um atlas 6 x 6 com repouso, corrida, salto, arremesso de chave, derrota e entrada de paraquedas. Ele inicia com 10 chaves, causa 1 ponto de dano e arremessa a ferramenta por ate 10 blocos. O som de entrada esta configurado em `assets/audio/paco.mp3`.
+O Super PACO usa `assets/paco-sprites.png`, um atlas 6 x 6 com repouso, corrida, salto, arremesso de chave, derrota e entrada de paraquedas. Ele inicia com 10 chaves, causa 1 ponto de dano e arremessa a ferramenta por ate 10 blocos. O som de entrada esta configurado em `assets/audio/paco.mp3`.
 
 ## Jump Master
 

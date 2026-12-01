@@ -56,8 +56,6 @@ window.GameLevelJungle1={
   startingHealth:2,
   ammoDropEnemies:[3,6,8],
   ammoPickupColumns:[],
-  returnToTitleOnWin:true,
-  winMessage:'next phase, 11/29/2026',
   regions:[
     {start:0,end:66,name:'Trilha de entrada',background:'edge'},
     {start:66,end:132,name:'Selva alta',background:'deep'},
