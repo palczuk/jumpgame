@@ -14,6 +14,7 @@ Creditos: Desenvolvido por Palczuk J.
 - `js/game-render.js`: cenarios, terreno, HUD e menus.
 - `js/game-controls.js`: teclado, mouse, toque e inicializacao do ciclo do jogo.
 - `js/levels/jungle-1.js`: mapa e configuracao ativa da primeira fase de Jungle.
+- `js/levels/jungle-2.js`: mapa e configuracao da segunda fase, liberada depois da primeira.
 - `js/levels/jungle-3.js`: fase 3 preservada e desabilitada para ativacao futura.
 - `js/levels.js`: lista que registra as fases disponiveis.
 - `js/characters.js`: personagens, sprites, sons de entrada e ataques.
@@ -27,6 +28,7 @@ Creditos: Desenvolvido por Palczuk J.
 | O que voce quer mudar | Arquivo |
 | --- | --- |
 | Posicao de plataformas, buracos, moedas e inimigos da fase 1 de Jungle | `js/levels/jungle-1.js` |
+| Posicao de plataformas, buracos, moedas e inimigos da fase 2 de Jungle | `js/levels/jungle-2.js` |
 | Fases disponiveis e fases reservadas | `js/levels.js` |
 | Configuracao e fluxo da partida | `js/game.js` |
 | Movimento, colisao, metas e combate | `js/game-update.js` |
@@ -89,6 +91,12 @@ Os dois personagens usam atlas transparentes em grade 6 x 6, com tamanho e alinh
 A fase ativa tem 198 blocos, 11 inimigos nivel 1, um vermelho nivel 2 e 55 moedas. Para vencer, alcance a bandeira, derrote pelo menos quatro inimigos e colete pelo menos 28 moedas. Os inimigos 3, 6 e 8 deixam cinco municoes cada; nao ha coletas de municao soltas no mapa. Os dois primeiros buracos sao menores; o terceiro e maior e tem uma base; o ultimo fosso e maior e tem duas plataformas. O personagem inicia com duas barras preenchidas em uma barra visual de quatro partes e perde uma barra por acerto. A bandeira no bloco 93 vira checkpoint e permanece ativa durante as tres vidas. Ao concluir a fase, a mensagem `next phase, 11/29/2026` retorna a selecao de herois quando confirmada.
 
 A antiga fase de 333 blocos esta preservada como Jungle 3, mas nao aparece nem pode ser jogada enquanto nao for adicionada a `window.GameLevels` em `js/levels.js`.
+
+## Fase 2 do mundo Jungle
+
+A Jungle 2 tem 333 blocos. O caminho inferior segue da esquerda para a direita por seis fossos; no final, uma escada leva ao E3 e ao corredor alto de retorno. Derrotar o E3 abre o portao. O inimigo deixa uma barra de energia; o jogador precisa pegá-la e cruzar o corredor superior de volta antes de alcançar a bandeira no inicio. Uma vida extra aparece perto do inicio depois que o retorno comeca.
+
+O heroi inicia com duas das quatro barras de energia. Uma barra verde fixa e encontrada no percurso, e o E3 deixa outra. Apenas os inimigos 3, 6 e 8 deixam cinco municoes cada; nao ha municoes soltas no mapa. Para concluir, derrote quatro inimigos, colete pelo menos metade das moedas e faca o retorno pela rota alta. Ao vencer a Jungle 1, a Jungle 2 fica liberada e a selecao de personagem inicia essa fase. A Jungle 3 continua desabilitada.
 
 ## Super PACO
 

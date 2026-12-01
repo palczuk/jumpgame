@@ -16,7 +16,10 @@ const greenScoutSheet = new Image();
 greenScoutSheet.src = 'assets/enemies/green-scout-atlas.png';
 
 const W=800,H=480,T=32;
-let currentLevelIndex=0;
+const UNLOCK_STORAGE_KEY='jumpUnlockedLevelV1';
+let unlockedLevelIndex=0;
+try{unlockedLevelIndex=Math.max(0,Math.min(window.GameLevels.length-1,Number(localStorage.getItem(UNLOCK_STORAGE_KEY))||0))}catch(_){unlockedLevelIndex=0}
+let currentLevelIndex=unlockedLevelIndex;
 let levelData,rows,BASE_COLS,REPEATS,ROWS,COLS,g;
 // Monta a grade da fase e prepara o tamanho do mundo para a camera.
 function configureLevel(index=currentLevelIndex){
@@ -32,8 +35,9 @@ function configureLevel(index=currentLevelIndex){
   });
 }
 configureLevel();
-const solid=(i,j)=>i<0||i>=COLS?true:(j<0||j>=ROWS)?false:g[j][i]==='#';
-let P,E,fireballs,enemyBullets,projectiles,snowPickups,ammo=10,coins,total=0,got=0,kills=0,lives=3,state='select',cam=0,flag,checkpointFlag,checkpointReached=false,tm=0,goalHintUntil=0,goalKills=0,goalCoins=0;
+let e3Defeated=false,returnStarted=false,e3EnergyCollected=false,secretLifeVisible=false,secretLifeCollected=false;
+let P,E,fireballs,enemyBullets,projectiles,snowPickups,healthPickups,ammo=10,coins,total=0,got=0,kills=0,lives=3,state='select',cam=0,flag,checkpointFlag,checkpointReached=false,tm=0,goalHintUntil=0,goalKills=0,goalCoins=0;
+const solid=(i,j)=>i<0||i>=COLS?true:(j<0||j>=ROWS)?false:(g[j][i]==='#'||(g[j][i]==='K'&&!e3Defeated));
 const MAX_AMMO=50; // Limite de municao que o jogador pode carregar.
 const runStep = .08;
 const keys={};
@@ -43,7 +47,8 @@ function reset(preserveCheckpoint=false){
   const keepCheckpoint=preserveCheckpoint&&checkpointReached;
   configureLevel(currentLevelIndex);
   checkpointReached=Boolean(keepCheckpoint&&levelData.checkpointBlock);
-  E=[];fireballs=[];enemyBullets=[];projectiles=[];snowPickups=new Set();ammo=levelData.startingAmmo??window.GameCharacters[selectedCharacterId].startingAmmo;coins=new Set();got=0;kills=0;total=0;flag=null;checkpointFlag=null;goalHintUntil=0;goalKills=0;goalCoins=0;
+  E=[];fireballs=[];enemyBullets=[];projectiles=[];snowPickups=new Set();healthPickups=new Map();ammo=levelData.startingAmmo??window.GameCharacters[selectedCharacterId].startingAmmo;coins=new Set();got=0;kills=0;total=0;flag=null;checkpointFlag=null;goalHintUntil=0;goalKills=0;goalCoins=0;
+  e3Defeated=false;returnStarted=false;e3EnergyCollected=false;secretLifeVisible=false;secretLifeCollected=false;
   const surfaceRow=(column,fromRow=1)=>{
     for(let row=Math.max(1,fromRow);row<ROWS;row++)if(solid(column,row)&&!solid(column,row-1))return row;
     return -1;
@@ -51,7 +56,9 @@ function reset(preserveCheckpoint=false){
   const addEnemy=(column,row,kind='grenadier')=>{
     const greenScout=kind==='greenScout';
     const speed=greenScout?25:35;
-    E.push({kind,x:column*T-5,y:row*T-40,w:34,h:40,vx:E.length%2?-speed:speed,vy:0,shot:greenScout?1.8:0.65+(column%4)*0.28,hp:greenScout?1:kind==='blueGrenadier'?3:2,shooting:false,shotFired:false,animOffset:(column%8)*.12});
+    const level=greenScout?1:kind==='blueGrenadier'?3:2;
+    const boss=level===3&&levelData.bossColumn!==undefined;
+    E.push({kind,level,x:column*T-5,y:row*T-40,w:34,h:40,vx:E.length%2?-speed:speed,vy:0,shot:greenScout?1.8:0.65+(column%4)*.28,hp:level,shooting:false,shotFired:false,animOffset:(column%8)*.12,patrolMin:boss?(levelData.bossColumn-4)*T:null,patrolMax:boss?(levelData.bossColumn+4)*T:null});
   };
   for(let j=0;j<ROWS;j++)for(let i=0;i<COLS;i++){
     const ch=g[j][i];
@@ -62,11 +69,13 @@ function reset(preserveCheckpoint=false){
     }
     if(ch==='F')flag={x:i*T+8,y:j*T-64,w:16,h:96};
     if(ch==='C')checkpointFlag={x:i*T+8,y:j*T-64,w:16,h:96,raisedAt:checkpointReached?tm-.8:null};
+    if(ch==='H')healthPickups.set(i+','+j,'fixed');
   }
   // A ordem das recompensas e definida da esquerda para a direita.
   E.sort((a,b)=>a.x-b.x);
   const ammoDropEnemies=new Set(levelData.ammoDropEnemies||[]);
-  E.forEach((enemy,index)=>{enemy.order=index+1;enemy.dropsAmmo=ammoDropEnemies.has(index+1)});
+  const healthDropEnemies=new Set(levelData.healthDropEnemies||[]);
+  E.forEach((enemy,index)=>{enemy.order=index+1;enemy.dropsAmmo=ammoDropEnemies.has(index+1);enemy.dropsHealth=healthDropEnemies.has(index+1)});
   for(let part=0;part<REPEATS;part++){
     for(const localColumn of levelData.ammoPickupColumns||[]){
       const column=part*BASE_COLS+localColumn,row=surfaceRow(column);
@@ -74,8 +83,8 @@ function reset(preserveCheckpoint=false){
     }
   }
   // As metas acompanham o conteudo da fase: um terco dos inimigos e metade das moedas.
-  goalKills=Math.ceil(E.length/3);
-  goalCoins=Math.ceil(total/2);
+  goalKills=levelData.goalKills??Math.ceil(E.length/3);
+  goalCoins=levelData.goalCoinRatio?Math.ceil(total*levelData.goalCoinRatio):Math.ceil(total/2);
   const checkpointColumn=checkpointReached?(levelData.checkpointBlock-1):0;
   P={x:checkpointReached?checkpointColumn*T:64,y:330,w:22,h:30,vx:0,vy:0,ground:false,coy:0,buf:0,face:1,dj:1,runAnimTime:0,landTimer:0,shotCooldown:0,mortarHits:0,mortarInvulnerableUntil:0,health:levelData.startingHealth||0,maxHealth:levelData.healthCells||0,hitInvulnerableUntil:0};
   cam=checkpointReached?Math.max(0,P.x+P.w/2-W/2):0;
@@ -118,7 +127,7 @@ let deathTime=0;
 function die(){
   if(state==='dead'||state==='select')return;
   window.GameAudio.play('dead');deathTime=tm;lives--;
-  if(lives<=0){currentLevelIndex=0;lives=3;characterIntroPlayed=false;reset();state='select'}
+  if(lives<=0){currentLevelIndex=unlockedLevelIndex;lives=3;checkpointReached=false;characterIntroPlayed=false;reset();state='select'}
   else state='dead';
 }
 // Cada impacto remove uma barra na fase que usa energia; nas outras fases vale a regra atual.
@@ -164,15 +173,15 @@ function enterLevel(preserveCheckpoint=false){
   }
 }
   function restartAfterDeath(){characterIntroPlayed=false;enterLevel(true)}
-  function returnToCharacterSelect(){currentLevelIndex=0;lives=3;characterIntroPlayed=false;reset();state='select';window.GameAudio.startMusic()}
+  function returnToCharacterSelect(){currentLevelIndex=unlockedLevelIndex;lives=3;checkpointReached=false;characterIntroPlayed=false;reset();state='select';window.GameAudio.startMusic()}
 // Confirma a opcao atual: iniciar, reiniciar, avancar ou voltar ao menu.
 function confirmMenu(){
   if(state==='parachute'||state==='dozerEntry'||state==='dinoEntry'||state==='play')return;
-  if(state==='select'){lives=3;enterLevel();return}
+  if(state==='select'){currentLevelIndex=unlockedLevelIndex;lives=3;enterLevel();return}
   if(state==='dead'||state==='over'){restartAfterDeath();return}
   if(state==='win'){
-    if(levelData.returnToTitleOnWin){
-      currentLevelIndex=0;lives=3;characterIntroPlayed=false;reset();state='select';window.GameAudio.startMusic();return;
+    if(levelData.returnToTitleOnWin||currentLevelIndex>=window.GameLevels.length-1){
+      currentLevelIndex=unlockedLevelIndex;lives=3;checkpointReached=false;characterIntroPlayed=false;reset();state='select';window.GameAudio.startMusic();return;
     }
     currentLevelIndex=(currentLevelIndex+1)%window.GameLevels.length;
     lives=3;

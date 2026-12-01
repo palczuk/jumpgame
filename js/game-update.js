@@ -71,9 +71,20 @@ function update(dt){
     const [i,j]=k.split(',').map(Number);
     if(Math.hypot(i*T+16-(P.x+P.w/2),j*T+16-(P.y+P.h/2))<27){snowPickups.delete(k);ammo=Math.min(MAX_AMMO,ammo+5);window.GameAudio.play('ammo')}
   }
+  // Barras verdes recuperam energia; a barra do E3 so conta depois de coletada.
+  for(const [k,source] of healthPickups){
+    const [i,j]=k.split(',').map(Number);
+    if(Math.hypot(i*T+16-(P.x+P.w/2),j*T+16-(P.y+P.h/2))<27){
+      healthPickups.delete(k);
+      P.health=Math.min(P.maxHealth,P.health+1);
+      if(source==='boss')e3EnergyCollected=true;
+      window.GameAudio.play('coin');
+    }
+  }
   for(const e of E){
     if(e.dying)continue;
     e.vy=Math.min(e.vy+1500*dt,800);
+    if(e.patrolMin!==null&&e.patrolMin!==undefined&&(e.x<e.patrolMin||e.x>e.patrolMax))e.vx=e.x<e.patrolMin?Math.abs(e.vx):-Math.abs(e.vx);
     move(e,e.vx*dt,0);move(e,0,e.vy*dt);
     if(e.hitx)e.vx*=-1;
     if(e.ground){
@@ -119,10 +130,16 @@ function update(dt){
       target.hp-=b.damage;b.life=0;
       if(target.hp<=0){
         target.dying=true;target.deathStarted=tm;target.shooting=false;target.vx=0;target.vy=0;kills++;window.GameAudio.play('enemyDefeat');
+        if(target.level===3)e3Defeated=true;
         if(target.dropsAmmo){
           const pickupColumn=Math.floor((target.x+target.w/2)/T);
           const pickupRow=Math.max(0,Math.floor((target.y+target.h/2)/T));
           snowPickups.add(pickupColumn+','+pickupRow);
+        }
+        if(target.dropsHealth){
+          const pickupColumn=Math.floor((target.x+target.w/2)/T);
+          const pickupRow=Math.max(0,Math.floor((target.y+target.h/2)/T));
+          healthPickups.set(pickupColumn+','+pickupRow,'boss');
         }
       }
     }
@@ -169,8 +186,21 @@ function update(dt){
   fireballs=fireballs.filter(f=>f.life>0&&f.x>-100&&f.x<COLS*T+100&&f.y<H+500);
   projectiles=projectiles.filter(b=>b.life>0&&b.x>-100&&b.x<COLS*T+100);
   E=E.filter(e=>!e.dying||tm-e.deathStarted<.84);
+  if(levelData.finalRequiresReturn&&e3Defeated&&e3EnergyCollected&&P.x+P.w/2<=(levelData.returnStartColumn||0)*T&&P.y+P.h<=(levelData.returnRow+1)*T+4)returnStarted=true;
+  if(returnStarted&&!secretLifeCollected)secretLifeVisible=true;
+  if(secretLifeVisible&&!secretLifeCollected){
+    const sx=levelData.secretLifeColumn*T+16,sy=12*T+16;
+    if(Math.hypot(sx-(P.x+P.w/2),sy-(P.y+P.h/2))<27){secretLifeCollected=true;lives++;window.GameAudio.play('coin')}
+  }
   if(hit(P,flag)){
-    if(kills>=goalKills&&got>=goalCoins){state='win';window.GameAudio.play('levelComplete')}
+    const returnReady=!levelData.finalRequiresReturn||(e3Defeated&&e3EnergyCollected&&returnStarted);
+    if(kills>=goalKills&&got>=goalCoins&&returnReady){
+      if(levelData.id==='jungle-1'&&window.GameLevelJungle2){
+        unlockedLevelIndex=Math.max(unlockedLevelIndex,1);
+        try{localStorage.setItem(UNLOCK_STORAGE_KEY,String(unlockedLevelIndex))}catch(_){}
+      }
+      state='win';window.GameAudio.play('levelComplete')
+    }
     else goalHintUntil=tm+3.5;
   }
   const want=Math.max(0,Math.min(COLS*T-W,P.x+P.w/2-W/2));

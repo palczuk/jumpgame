@@ -199,6 +199,17 @@ function draw(){
       x.drawImage(blockTile,i*T,j*T,T,T);
     }
   }
+  // O portao da rota alta bloqueia a volta ate o E3 ser derrotado.
+  if(levelData.gateColumn!==undefined&&!e3Defeated){
+    const gateX=levelData.gateColumn*T;
+    x.fillStyle='#503b2b';x.fillRect(gateX+4,0,T-8,5*T);
+    x.strokeStyle='#bb9360';x.lineWidth=2;
+    for(let row=0;row<5;row++){
+      x.strokeRect(gateX+7,row*T+4,T-14,T-8);
+      x.beginPath();x.moveTo(gateX+8,row*T+7);x.lineTo(gateX+T-8,row*T+T-7);x.stroke();
+    }
+    x.fillStyle='#70a349';x.fillRect(gateX+1,0,3,5*T);x.fillRect(gateX+T-4,0,3,5*T);
+  }
   for(const k of coins){
     const [i,j]=k.split(',').map(Number),turn=Math.max(.22,Math.abs(Math.cos(tm*3+i))),cx=i*T+16,cy=j*T+16+Math.sin(tm*4+i)*2;
     x.save();x.translate(cx,cy);x.scale(turn,1);x.shadowColor='rgba(255,204,60,.58)';x.shadowBlur=9;
@@ -232,6 +243,19 @@ function draw(){
     }
     x.fillStyle='#f6fdff';x.strokeStyle='#9bdfff';x.lineWidth=2;x.beginPath();x.arc(px,py,8,0,Math.PI*2);x.fill();x.stroke();
     x.fillStyle='#d7f4ff';x.beginPath();x.arc(px-2,py-2,3,0,Math.PI*2);x.fill();
+  }
+  // Itens de energia aparecem como uma barra verde com simbolo de mais.
+  for(const [k] of healthPickups){
+    const [i,j]=k.split(',').map(Number),px=i*T+16,py=j*T+16+Math.sin(tm*4+i)*2;
+    x.fillStyle='rgba(74,255,130,.2)';x.beginPath();x.arc(px,py,14,0,Math.PI*2);x.fill();
+    x.fillStyle='#58df75';x.strokeStyle='#e0ffd0';x.lineWidth=2;x.beginPath();x.roundRect(px-9,py-8,18,16,4);x.fill();x.stroke();
+    x.fillStyle='#fff';x.fillRect(px-2,py-5,4,10);x.fillRect(px-5,py-2,10,4);
+  }
+  // A vida extra fica escondida no inicio e surge somente depois do retorno elevado.
+  if(secretLifeVisible&&!secretLifeCollected){
+    const px=levelData.secretLifeColumn*T+16,py=12*T+16+Math.sin(tm*4)*2;
+    x.fillStyle='rgba(255,241,90,.24)';x.beginPath();x.arc(px,py,16,0,Math.PI*2);x.fill();
+    x.fillStyle='#ffe04a';x.strokeStyle='#fff4b0';x.lineWidth=1.5;x.font='bold 18px system-ui';x.textAlign='center';x.fillText('★',px,py+6);
   }
   if(checkpointFlag){
     const progress=checkpointFlag.raisedAt===null?0:Math.max(0,Math.min(1,(tm-checkpointFlag.raisedAt)/.7));
@@ -375,11 +399,19 @@ function draw(){
     }
   }
   if(goalHintUntil>tm){
-    x.fillStyle='rgba(30,18,10,.86)';x.fillRect(130,72,540,44);
-    x.fillStyle='#ffe58a';x.textAlign='center';x.font='bold 16px system-ui,sans-serif';x.fillText(window.GameI18n.t('objectiveHint'),W/2,100);
+    const phaseTwo=levelData.id==='jungle-2';
+    x.fillStyle='rgba(30,18,10,.86)';x.fillRect(phaseTwo?28:130,72,phaseTwo?744:540,44);
+    x.fillStyle='#ffe58a';x.textAlign='center';x.font=phaseTwo?'bold 14px system-ui,sans-serif':'bold 16px system-ui,sans-serif';
+    x.fillText(window.GameI18n.t(phaseTwo?'jungle2Objective':'objectiveHint'),W/2,100);
   }
   const msg=state==='win'?[window.GameI18n.t('win'),window.GameI18n.t('coins')+': '+got+'/'+total+' - '+window.GameI18n.t('continue')]:null;
-  if(state==='select')window.CharacterSelect.draw(x,selectedCharacterId,W,H);
+  if(state==='select'){
+    window.CharacterSelect.draw(x,selectedCharacterId,W,H);
+    if(unlockedLevelIndex>=1&&currentLevelIndex===1){
+      x.fillStyle='#b8ec92';x.textAlign='center';x.font='bold 14px system-ui,sans-serif';
+      x.fillText(window.GameI18n.t('phase2Ready'),W/2,111);
+    }
+  }
   else if((state==='dead'||state==='over')&&(!window.GameCharacters[selectedCharacterId].tacticalAnimations||tm-deathTime>=.77))drawDeathMenu();
   else if(msg){
     x.fillStyle='rgba(20,10,35,.6)';x.fillRect(0,0,W,H);
