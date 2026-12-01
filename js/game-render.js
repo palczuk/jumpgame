@@ -388,6 +388,8 @@ function draw(){
   x.font='15px system-ui,sans-serif';
   x.fillText(window.GameI18n.t(window.GameCharacters[selectedCharacterId].projectile.labelKey)+': '+ammo,16,49);
   x.textAlign='right';x.fillText(window.GameI18n.t('lives')+': '+lives,W-16,28);
+  x.fillStyle='#d8e7d5';x.font='bold 13px system-ui,sans-serif';
+  x.fillText(levelData.name||'',W-16,49);
   if(levelData.healthCells){
     const slots=levelData.healthCells,slotWidth=19,gap=4,totalWidth=slots*slotWidth+(slots-1)*gap;
     const startX=(W-totalWidth)/2;
@@ -408,7 +410,7 @@ function draw(){
   if(state==='select'){
     window.CharacterSelect.draw(x,selectedCharacterId,W,H);
     if(unlockedLevelIndex>=1&&currentLevelIndex===1){
-      x.fillStyle='#b8ec92';x.textAlign='center';x.font='bold 14px system-ui,sans-serif';
+      x.fillStyle='#b8ec92';x.textAlign='center';x.font='bold 13px system-ui,sans-serif';
       x.fillText(window.GameI18n.t('phase2Ready'),W/2,111);
     }
   }
