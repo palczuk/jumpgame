@@ -413,8 +413,10 @@ function draw(){
     window.CharacterSelect.draw(x,selectedCharacterId,W,H);
     const messageKey=selectionMessageKey||(unlockedLevelIndex>=1&&currentLevelIndex===1?'phase2Ready':'');
     if(messageKey){
-      x.fillStyle='#b8ec92';x.textAlign='center';x.font='bold 13px system-ui,sans-serif';
-      x.fillText(window.GameI18n.t(messageKey),W/2,111);
+      const bossAnnouncement=messageKey==='nextBossLevel';
+      x.fillStyle='#b8ec92';x.textAlign='center';
+      x.font=bossAnnouncement?'bold 22px system-ui,sans-serif':'bold 13px system-ui,sans-serif';
+      x.fillText(window.GameI18n.t(messageKey),W/2,bossAnnouncement?450:111,W-32);
     }
   }
   else if((state==='dead'||state==='over')&&(!window.GameCharacters[selectedCharacterId].tacticalAnimations||tm-deathTime>=.77))drawDeathMenu();
@@ -425,8 +427,14 @@ function draw(){
       x.font='bold 30px system-ui,sans-serif';x.fillText(levelData.winMessage,W/2,H/2-8);
       x.font='17px system-ui,sans-serif';x.fillText('Press Enter, Space or click to return to the title screen',W/2,H/2+30);
     }else{
-      x.font='bold 36px system-ui,sans-serif';x.fillText(msg[0],W/2,H/2-8);
-      x.font='20px system-ui,sans-serif';x.fillText(msg[1],W/2,H/2+30);
+      const bossAnnouncement=levelData.id==='jungle-2';
+      x.font='bold 36px system-ui,sans-serif';x.fillText(msg[0],W/2,H/2-(bossAnnouncement?38:8));
+      if(bossAnnouncement){
+        x.fillStyle='#b8ec92';x.font='bold 24px system-ui,sans-serif';
+        x.fillText(window.GameI18n.t('nextBossLevel'),W/2,H/2,W-32);
+        x.fillStyle='#fff';
+      }
+      x.font='20px system-ui,sans-serif';x.fillText(msg[1],W/2,H/2+(bossAnnouncement?40:30));
     }
   }
 }
